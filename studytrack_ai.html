@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyTrack AI - Smart Study Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+            padding: 40px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #667eea;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .switch-mode {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .switch-mode a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .switch-mode a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .alert.error {
+            background: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+        }
+
+        .alert.success {
+            background: #efe;
+            color: #3c3;
+            border: 1px solid #cfc;
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            width: 100%;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            animation: slideIn 0.5s ease;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dashboard-header h1 {
+            color: #333;
+            font-size: 28px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-name {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: #d32f2f;
+        }
+
+        .add-task-section {
+            background: #f8f9ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .add-task-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .task-form {
+            display: grid;
+            gap: 15px;
+        }
+
+        .task-form input,
+        .task-form textarea {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .task-form textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .task-form input:focus,
+        .task-form textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn-add {
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: background 0.3s;
+        }
+
+        .btn-add:hover {
+            background: #5568d3;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .ai-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            color: white;
+        }
+
+        .ai-section h2 {
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .btn-ai {
+            padding: 12px 24px;
+            background: white;
+            color: #f5576c;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 15px;
+            transition: transform 0.2s;
+            margin-bottom: 15px;
+        }
+
+        .btn-ai:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-ai:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .ai-tip {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .tasks-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .tasks-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .task-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .task-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: #667eea;
+        }
+
+        .task-card.completed {
+            opacity: 0.6;
+            background: #f5f5f5;
+        }
+
+        .task-card.completed .task-subject {
+            text-decoration: line-through;
+        }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .task-subject {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .task-deadline {
+            color: #f44336;
+            font-size: 12px;
+            font-weight: 600;
+            background: #fee;
+            padding: 4px 8px;
+            border-radius: 5px;
+        }
+
+        .task-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .task-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-complete,
+        .btn-delete {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background 0.3s;
+        }
+
+        .btn-complete {
+            background: #4caf50;
+            color: white;
+        }
+
+        .btn-complete:hover {
+            background: #45a049;
+        }
+
+        .btn-delete {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #d32f2f;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 15px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .container,
+            .dashboard {
+                padding: 25px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .logo h1 {
+                font-size: 26px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="authContainer">
+        <div class="logo">
+            <h1>📚 StudyTrack AI</h1>
+            <p>Smart Study Task Management</p>
+        </div>
+
+        <div class="alert" id="alertBox"></div>
+
+        <div id="loginForm">
+            <div class="form-group">
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="loginPassword">Password</label>
+                <input type="password" id="loginPassword" placeholder="Enter your password" required>
+            </div>
+            <button class="btn" onclick="login()">Login</button>
+            <div class="switch-mode">
+                Don't have an account? <a href="#" onclick="showSignup(); return false;">Sign Up</a>
+            </div>
+        </div>
+
+        <div id="signupForm" style="display: none;">
+            <div class="form-group">
+                <label for="signupName">Full Name</label>
+                <input type="text" id="signupName" placeholder="Enter your name" required>
+            </div>
+            <div class="form-group">
+                <label for="signupEmail">Email</label>
+                <input type="email" id="signupEmail" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label for="signupPassword">Password</label>
+                <input type="password" id="signupPassword" placeholder="Create a password (min 6 characters)" required>
+            </div>
+            <button class="btn" onclick="signup()">Sign Up</button>
+            <div class="switch-mode">
+                Already have an account? <a href="#" onclick="showLogin(); return false;">Login</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard" id="dashboardContainer" style="display: none;">
+        <div class="dashboard-header">
+            <h1>📚 StudyTrack AI</h1>
+            <div class="user-info">
+                <span class="user-name" id="userName"></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="totalTasks">0</h3>
+                <p>Total Tasks</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="pendingTasks">0</h3>
+                <p>Pending Tasks</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="completedTasks">0</h3>
+                <p>Completed Tasks</p>
+            </div>
+        </div>
+
+        <div class="ai-section">
+            <h2>🤖 AI Study Assistant</h2>
+            <button class="btn-ai" id="aiBtn" onclick="getAIStudyTip()">Get AI Study Tip</button>
+            <div class="ai-tip" id="aiTip"></div>
+        </div>
+
+        <div class="add-task-section">
+            <h2>➕ Add New Task</h2>
+            <div class="task-form">
+                <input type="text" id="taskSubject" placeholder="Subject (e.g., Mathematics, Physics)">
+                <textarea id="taskDescription" placeholder="Task description"></textarea>
+                <input type="date" id="taskDeadline">
+                <button class="btn-add" onclick="addTask()">Add Task</button>
+            </div>
+        </div>
+
+        <div class="tasks-section">
+            <h2>📝 Your Tasks</h2>
+            <div class="tasks-grid" id="tasksContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+        let tasks = [];
+
+        function init() {
+            const loggedInUser = localStorage.getItem('currentUser');
+            if (loggedInUser) {
+                currentUser = JSON.parse(loggedInUser);
+                showDashboard();
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.textContent = message;
+            alertBox.className = `alert ${type}`;
+            alertBox.style.display = 'block';
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 3000);
+        }
+
+        function showSignup() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+        }
+
+        function showLogin() {
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+        }
+
+        function signup() {
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+
+            if (!name || !email || !password) {
+                showAlert('Please fill in all fields', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            
+            if (users[email]) {
+                showAlert('Email already registered', 'error');
+                return;
+            }
+
+            users[email] = {
+                name: name,
+                email: email,
+                password: btoa(password),
+                createdAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('users', JSON.stringify(users));
+            showAlert('Account created successfully! Please login.', 'success');
+            
+            setTimeout(() => {
+                showLogin();
+            }, 1500);
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            if (!email || !password) {
+                showAlert('Please fill in all fields', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users') || '{}');
+            const user = users[email];
+
+            if (!user || user.password !== btoa(password)) {
+                showAlert('Invalid email or password', 'error');
+                return;
+            }
+
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            showDashboard();
+        }
+
+        function logout() {
+            localStorage.removeItem('currentUser');
+            currentUser = null;
+            tasks = [];
+            document.getElementById('dashboardContainer').style.display = 'none';
+            document.getElementById('authContainer').style.display = 'block';
+            document.getElementById('loginEmail').value = '';
+            document.getElementById('loginPassword').value = '';
+            showLogin();
+        }
+
+        function showDashboard() {
+            document.getElementById('authContainer').style.display = 'none';
+            document.getElementById('dashboardContainer').style.display = 'block';
+            document.getElementById('userName').textContent = `Hello, ${currentUser.name}!`;
+            
+            loadTasks();
+            setMinDate();
+        }
+
+        function setMinDate() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('taskDeadline').min = today;
+            document.getElementById('taskDeadline').value = today;
+        }
+
+        function loadTasks() {
+            const userTasks = localStorage.getItem(`tasks_${currentUser.email}`);
+            tasks = userTasks ? JSON.parse(userTasks) : [];
+            renderTasks();
+            updateStats();
+        }
+
+        function saveTasks() {
+            localStorage.setItem(`tasks_${currentUser.email}`, JSON.stringify(tasks));
+        }
+
+        function addTask() {
+            const subject = document.getElementById('taskSubject').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+            const deadline = document.getElementById('taskDeadline').value;
+
+            if (!subject || !description || !deadline) {
+                showAlert('Please fill in all fields', 'error');
+                return;
+            }
+
+            const task = {
+                id: Date.now(),
+                subject: subject,
+                description: description,
+                deadline: deadline,
+                completed: false,
+                createdAt: new Date().toISOString()
+            };
+
+            tasks.unshift(task);
+            saveTasks();
+            renderTasks();
+            updateStats();
+
+            document.getElementById('taskSubject').value = '';
+            document.getElementById('taskDescription').value = '';
+            setMinDate();
+
+            showAlert('Task added successfully!', 'success');
+        }
+
+        function toggleComplete(id) {
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                saveTasks();
+                renderTasks();
+                updateStats();
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('Are you sure you want to delete this task?')) {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks();
+                updateStats();
+                showAlert('Task deleted', 'success');
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasksContainer');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1s-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm7 16H5V5h2v3h10V5h2v14z"/>
+                        </svg>
+                        <h3>No tasks yet</h3>
+                        <p>Add your first study task to get started!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => {
+                const deadlineDate = new Date(task.deadline);
+                const formattedDate = deadlineDate.toLocaleDateString('en-US', { 
+                    month: 'short', 
+                    day: 'numeric', 
+                    year: 'numeric' 
+                });
+
+                return `
+                    <div class="task-card ${task.completed ? 'completed' : ''}">
+                        <div class="task-header">
+                            <div class="task-subject">${task.subject}</div>
+                            <div class="task-deadline">📅 ${formattedDate}</div>
+                        </div>
+                        <div class="task-description">${task.description}</div>
+                        <div class="task-actions">
+                            ${!task.completed ? `
+                                <button class="btn-complete" onclick="toggleComplete(${task.id})">
+                                    ✓ Complete
+                                </button>
+                            ` : `
+                                <button class="btn-complete" onclick="toggleComplete(${task.id})">
+                                    ↶ Undo
+                                </button>
+                            `}
+                            <button class="btn-delete" onclick="deleteTask(${task.id})">
+                                🗑 Delete
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const total = tasks.length;
+            const completed = tasks.filter(t => t.completed).length;
+            const pending = total - completed;
+
+            document.getElementById('totalTasks').textContent = total;
+            document.getElementById('completedTasks').textContent = completed;
+            document.getElementById('pendingTasks').textContent = pending;
+        }
+
+        async function getAIStudyTip() {
+            const btn = document.getElementById('aiBtn');
+            const tipBox = document.getElementById('aiTip');
+            
+            btn.disabled = true;
+            btn.textContent = 'Generating...';
+            tipBox.style.display = 'none';
+
+            const pendingTasks = tasks.filter(t => !t.completed);
+            
+            if (pendingTasks.length === 0) {
+                tipBox.innerHTML = '🎉 Great job! You have no pending tasks. Keep up the excellent work!';
+                tipBox.style.display = 'block';
+                btn.disabled = false;
+                btn.textContent = 'Get AI Study Tip';
+                return;
+            }
+
+            const taskList = pendingTasks.slice(0, 5).map(t => t.subject).join(', ');
+            
+            try {
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 1000,
+                        messages: [{
+                            role: 'user',
+                            content: `I'm a student with ${pendingTasks.length} pending study tasks. My subjects include: ${taskList}. Give me ONE specific, actionable study tip in 2-3 sentences to help me be more productive. Make it practical and motivating.`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const tip = data.content[0].text;
+                
+                tipBox.innerHTML = `💡 ${tip}`;
+                tipBox.style.display = 'block';
+            } catch (error) {
+                const tips = [
+                    `Focus on ${pendingTasks[0].subject} first using the Pomodoro Technique: 25 minutes of focused study, then a 5-minute break. This helps maintain concentration and prevents burnout.`,
+                    `Create a study schedule for your ${pendingTasks.length} pending tasks. Tackle the most challenging subject (${pendingTasks[0].subject}) when your energy is highest, usually in the morning.`,
+                    `Break down ${pendingTasks[0].subject} into smaller chunks. Study actively by teaching the concepts to yourself out loud - this reinforces understanding better than passive reading.`,
+                    `For subjects like ${taskList}, use active recall. Close your notes and try to write everything you remember. This strengthens memory far more than re-reading.`,
+                    `Prioritize your deadline for ${pendingTasks[0].subject}. Create specific, achievable daily goals rather than vague plans. Track your progress to stay motivated!`
+                ];
+                
+                const randomTip = tips[Math.floor(Math.random() * tips.length)];
+                tipBox.innerHTML = `💡 ${randomTip}`;
+                tipBox.style.display = 'block';
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Get AI Study Tip';
+        }
+
+        init();
+    </script>
+</body>
+</html>
